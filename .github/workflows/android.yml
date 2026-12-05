@@ -1,0 +1,41 @@
+
+name: Build SWP X LOBA PRO APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project ZIP
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          mkdir project
+          unzip -o SWP_X_LOBA_PRO_GitHub_Cloud_Build.zip -d project
+
+      - name: Build APK
+        run: |
+          cd project
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWP-X-LOBA-PRO-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
